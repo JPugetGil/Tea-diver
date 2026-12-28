@@ -33,69 +33,67 @@ const storage = multer.diskStorage({
 const uploadImg = multer({ storage: storage }).single("image");
 
 // POST tea
-const newTea = (req, res) => {
+const newTea = async (req, res) => {
   // check if tea already exists in db
-  Tea.findOne({ name: req.body.name }, (err, data) => {
-    // if tea not in db, add it
-    if (!data) {
-      const newTea = new Tea({
-        name: req.body.name,
-        image: req.file ? req.file.path : "upload/green.png",
-        description: req.body.description,
-        keywords: req.body.keywords,
-        origin: req.body.origin,
-        brew_time: req.body.brew_time,
-        temperature: req.body.temperature,
-      });
+  let data;
+  try {
+    data = await Tea.findOne({ name: req.body.name });
+  } catch (err) {
+    return res.json(`Something went wrong, please try again. ${err}`);
+  }
+  if (data) return res.json(`${req.body.name} tea already exists.`);
 
-      // save to database
-      // eslint-disable-next-line no-unused-vars
-      newTea.save((err, data) => {
-        if (err) return res.json("Something is wrong. Please check.");
-        // return res.json(data);
-      });
-      return res.json("New tea is created.");
-    } else {
-      if (err)
-        return res.json(`Something went wrong, please try again. ${err}`);
-      return res.json(`${req.body.name} tea already exists.`);
-    }
+  // if tea not in db, add it
+  const newTea = new Tea({
+    name: req.body.name,
+    image: req.file ? req.file.path : "upload/green.png",
+    description: req.body.description,
+    keywords: req.body.keywords,
+    origin: req.body.origin,
+    brew_time: req.body.brew_time,
+    temperature: req.body.temperature,
   });
+
+  // save to database
+  try {
+    await newTea.save();
+  } catch (err) {
+    return res.json("Something is wrong. Please check.");
+  }
+  return res.json("New tea is created.");
 };
 
 // GET all teas
-const getAllTea = (req, res) => {
-  Tea.find({}, (err, data) => {
-    if (err) {
-      console.error(err);
-      return res.json("Something is wrong. Please contact admin.");
-    }
+const getAllTea = async (req, res) => {
+  try {
+    const data = await Tea.find({});
     return res.json(data);
-  });
+  } catch (err) {
+    console.error(err);
+    return res.json("Something is wrong. Please contact admin.");
+  }
 };
 
 // DELETE teas
-const deleteAllTea = (req, res) => {
-  Tea.deleteMany({}, (err) => {
-    if (err) {
-      return res.json("Something's wrong. Deletion failed.");
-    }
+const deleteAllTea = async (req, res) => {
+  try {
+    await Tea.deleteMany({});
     return res.json("All tea are deleted successfully... T^T");
-  });
+  } catch (err) {
+    return res.json("Something's wrong. Deletion failed.");
+  }
 };
 
 // GET 1 tea
-const getOneTea = (req, res) => {
+const getOneTea = async (req, res) => {
   const name = req.params.name;
-  Tea.findOne({ name: name }, (err, data) => {
-    if (err || !data) {
-      return res.json(`Cannot find the ${name} tea...`);
-    } else return res.json(data);
-  });
+  const data = await Tea.findOne({ name: name }).catch(() => null);
+  if (!data) return res.json(`Cannot find the ${name} tea...`);
+  return res.json(data);
 };
 
 // POST 1 tea comment
-const newComment = (req, res) => {
+const newComment = async (req, res) => {
   const name = req.params.name;
   const newComment = req.body.comment;
 
@@ -105,34 +103,34 @@ const newComment = (req, res) => {
   };
 
   // find the tea object
-  Tea.findOne({ name: name }, (err, data) => {
-    if (err || !data || !newComment) {
-      return res.json(`Comment fail. ${name} tea doesn't exist.`);
-    } else {
-      // add to comments array of the tea object
-      data.comments.push(comment);
+  const data = await Tea.findOne({ name: name }).catch(() => null);
+  if (!data || !newComment) {
+    return res.json(`Comment fail. ${name} tea doesn't exist.`);
+  }
 
-      // save changes to db
-      data.save((err) => {
-        if (err) {
-          return res.json("Something's wrong. Please contact admin.");
-        }
-        return res.json(data);
-      });
-    }
-  });
+  try {
+    // add to comments array of the tea object
+    data.comments.push(comment);
+
+    // save changes to db
+    await data.save();
+    return res.json(data);
+  } catch (err) {
+    return res.json("Something's wrong. Please contact admin.");
+  }
 };
 
 // DELETE 1 tea
-const deleteOneTea = (req, res) => {
+const deleteOneTea = async (req, res) => {
   const name = req.params.name;
-  Tea.deleteOne({ name: name }, (err, data) => {
+  try {
+    const data = await Tea.deleteOne({ name: name });
     if (data.deletedCount === 0)
       return res.json(`${name} Tea doesn't exist in the first place.`);
-    else if (err)
-      return res.json(`Something went wrong, please try again. ${err}`);
-    else return res.json(`Goodbye. ${name} tea is deleted.`);
-  });
+    return res.json(`Goodbye. ${name} tea is deleted.`);
+  } catch (err) {
+    return res.json(`Something went wrong, please try again. ${err}`);
+  }
 };
 
 // export controller

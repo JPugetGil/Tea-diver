@@ -43,10 +43,10 @@ Project is created with:
 <img src="https://img.shields.io/badge/-Nodejs%20-%23323330?style=for-the-badge&logo=Node.js&logoColor=green">
 </p>
 
-- Node version: 12.14.1
-- Express version: 4.17.1
-- Mongoose version: 5.9.25
-- Multer version: 1.4.2
+- Node version: 22 or 24
+- Express version: 4.22.3
+- Mongoose version: 9.13.6
+- Multer version: 2.5.0
 - MongoDB Atlas
 
 #### 👉 Deployed at: https://tea-api-vic-lo.herokuapp.com/
