@@ -29,24 +29,18 @@ app.route("/").get(function (req, res) {
 });
 
 // establish connection to database
-mongoose.connect(
-  process.env.MONGODB_URI,
-  {
-    auth: { authSource: "admin" },
+mongoose
+  .connect(process.env.MONGODB_URI, {
+    authSource: "admin",
     user: process.env.MONGO_ROOT_USER,
     pass: process.env.MONGO_ROOT_PASSWORD,
-    useFindAndModify: false,
-    useUnifiedTopology: true,
-    useNewUrlParser: true,
-    useCreateIndex: true,
-  },
-  function (err) {
-    if (err) return console.log("Error: ", err);
+  })
+  .then(() => {
     console.log(
       "MongoDB Connection -- Ready state is:",
       mongoose.connection.readyState
     );
-  }
-);
+  })
+  .catch((err) => console.log("Error: ", err));
 
 app.listen(process.env.PORT || 3000);

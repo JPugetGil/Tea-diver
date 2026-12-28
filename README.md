@@ -45,6 +45,8 @@ Permet de gérer l'infusion d'un thé.
 
 ## Lancement du projet
 
+Node.js 22.15 ou plus récent est nécessaire.
+
 Installation des dépendances :
 
 ```sh
